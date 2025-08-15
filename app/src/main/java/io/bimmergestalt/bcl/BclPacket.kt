@@ -71,7 +71,13 @@ open class BclPacket(
 			override fun toString(): String {
 				return "BclPacket\$Handshake(version=$version, instanceId=$instanceId, bufferSize=0x${bufferSize.toString(16)})"
 			}
-
+		}
+		fun Handshake(version: Short, instanceId: Short, bufferSize: Int): Handshake {
+			return Handshake().apply {
+				this.version = version
+				this.instanceId = instanceId
+				this.bufferSize = bufferSize
+			}
 		}
 		class SelectProto(data: ByteArray = ByteArray(2)): BclPacket(COMMAND.SELECTPROTO, 0, 0, data) {
 			var version by ShortField(data, 0)

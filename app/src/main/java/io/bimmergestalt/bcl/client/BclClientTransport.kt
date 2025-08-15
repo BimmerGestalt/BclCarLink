@@ -133,9 +133,10 @@ class BclClientTransport(input: InputStream, output: OutputStream, val connectio
 		try {
 			packetOutput.writePacket(BclPacket(BclPacket.COMMAND.HANGUP, 0, 0, ByteArray(0)))
 			output.flush()
-			state = ConnectionState.BclState.SHUTDOWN
 		} catch (e: Exception) {
 			Logger.warn(e) {"Error while shutting down BCL"}
+		} finally {
+			state = ConnectionState.BclState.SHUTDOWN
 		}
 	}
 }

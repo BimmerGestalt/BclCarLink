@@ -19,15 +19,15 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
+        android:label="@string/app_name_client"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.BclClient"
         tools:targetApi="31">
         <activity
-            android:name=".MainActivity"
+            android:name=".BclClientActivity"
             android:exported="true"
-            android:label="@string/app_name"
+            android:label="@string/app_name_client"
             android:theme="@style/Theme.BclClient.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -40,7 +40,23 @@
                 android:value="" />
         </activity>
 
-        <service android:name="io.bimmergestalt.bclclient.MainService"
+        <activity
+            android:name="io.bimmergestalt.bclserver.BclServerActivity"
+            android:exported="true"
+            android:label="@string/app_name_server"
+            android:theme="@style/Theme.BclClient.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
+
+        <service android:name="io.bimmergestalt.bclclient.BclClientService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice"/>
         <service android:name="io.bimmergestalt.bcl.android.BtClientService"

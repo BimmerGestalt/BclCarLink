@@ -1,8 +1,6 @@
 package io.bimmergestalt.bclclient
 
-import android.content.Intent
 import android.os.Bundle
-import com.google.android.material.snackbar.Snackbar
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.findNavController
 import androidx.navigation.ui.AppBarConfiguration
@@ -10,10 +8,9 @@ import androidx.navigation.ui.navigateUp
 import androidx.navigation.ui.setupActionBarWithNavController
 import android.view.Menu
 import android.view.MenuItem
-import io.bimmergestalt.bcl.android.BtClientService
 import io.bimmergestalt.bclclient.databinding.ActivityMainBinding
 
-class MainActivity : AppCompatActivity() {
+class BclClientActivity : AppCompatActivity() {
 
 	private lateinit var appBarConfiguration: AppBarConfiguration
 	private lateinit var binding: ActivityMainBinding
@@ -64,8 +61,8 @@ class MainActivity : AppCompatActivity() {
 
 	override fun onResume() {
 		super.onResume()
-		if (MainService.shouldStartAutomatically(applicationContext)) {
-			MainService.startService(this)
+		if (BclClientService.shouldStartAutomatically(applicationContext)) {
+			BclClientService.startService(this)
 		}
 	}
 }

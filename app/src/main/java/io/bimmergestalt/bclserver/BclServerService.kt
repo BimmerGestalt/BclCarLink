@@ -1,4 +1,4 @@
-package io.bimmergestalt.bclclient
+package io.bimmergestalt.bclserver
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -18,10 +18,12 @@ import androidx.preference.PreferenceManager
 import io.bimmergestalt.bcl.ConnectionState
 import io.bimmergestalt.bcl.ConnectionStateConcrete
 import io.bimmergestalt.bcl.android.BtClientService
+import io.bimmergestalt.bcl.android.BtServerService
+import io.bimmergestalt.bclclient.R
 import io.bimmergestalt.bclclient.helpers.ConnectionStateStrings.toStringResource
 import org.tinylog.kotlin.Logger
 
-class MainService: LifecycleService() {
+class BclServerService: LifecycleService() {
 
     companion object {
         const val ONGOING_NOTIFICATION_ID = 20503
@@ -37,17 +39,17 @@ class MainService: LifecycleService() {
         fun startService(context: Context) {
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    context.startForegroundService(Intent(context, MainService::class.java))
+                    context.startForegroundService(Intent(context, BclServerService::class.java))
                 } else {
-                    context.startService(Intent(context, MainService::class.java))
+                    context.startService(Intent(context, BclServerService::class.java))
                 }
             } catch (e: IllegalStateException) {
-                Logger.warn { "Unable to start MainService: $e"}
+                Logger.warn { "Unable to start BclServerService: $e"}
             }
         }
         fun stopService(context: Context) {
             try {
-                context.startService(Intent(context, MainService::class.java).setAction(ACTION_SHUTDOWN))
+                context.startService(Intent(context, BclServerService::class.java).setAction(ACTION_SHUTDOWN))
             } catch (_: IllegalStateException) {}
         }
     }
@@ -67,31 +69,31 @@ class MainService: LifecycleService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_SHUTDOWN) {
-            Logger.info { "Shutting down MainService" }
+            Logger.info { "Shutting down BclServerService" }
             stopSelf()
         } else {
-            Logger.info { "Starting MainService" }
+            Logger.info { "Starting BclServerService" }
             createNotificationChannel()
-            startServiceNotification(BtClientService.state.value ?: ConnectionStateConcrete.WAITING)
+            startServiceNotification(BtServerService.state.value ?: ConnectionStateConcrete.WAITING)
             scheduleShutdownTimeout()
-            subscribeConnections(BtClientService.state)
+            subscribeConnections(BtServerService.state)
         }
         return super.onStartCommand(intent, flags, startId)
     }
 
     fun startBluetoothService() {
-        val intent = Intent(applicationContext, BtClientService::class.java)
+        val intent = Intent(applicationContext, BtServerService::class.java)
         bindService(intent, btServiceConnection, BIND_AUTO_CREATE)
         startService(intent)
     }
 
     val shutdownTimeout = Runnable {
-        if (BtClientService.state.value?.transportState == ConnectionState.TransportState.SEARCHING) {
+        if (BtServerService.state.value?.transportState == ConnectionState.TransportState.SEARCHING) {
             stopSelf()
         }
     }
     fun scheduleShutdownTimeout() {
-        val timeout = if (BtClientService.state.value?.transportState == ConnectionState.TransportState.SEARCHING) {
+        val timeout = if (BtServerService.state.value?.transportState == ConnectionState.TransportState.SEARCHING) {
             DISCONNECTED_SEARCHING_TIMEOUT
         } else {
             CONNECTED_SEARCHING_TIMEOUT
@@ -112,10 +114,10 @@ class MainService: LifecycleService() {
     }
 
     private fun startServiceNotification(btState: ConnectionState) {
-        val notifyIntent = Intent(applicationContext, MainActivity::class.java).apply {
+        val notifyIntent = Intent(applicationContext, BclServerActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
         }
-        val shutdownIntent = Intent(applicationContext, MainService::class.java).apply {
+        val shutdownIntent = Intent(applicationContext, BclServerService::class.java).apply {
             action = ACTION_SHUTDOWN
         }
         val shutdownAction = NotificationCompat.Action.Builder(null, getString(R.string.service_shutdown),
@@ -123,8 +125,8 @@ class MainService: LifecycleService() {
         ).build()
         val notificationBuilder = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
             .setOngoing(true)
-            .setContentTitle(getString(R.string.app_name))
-            .setContentText(getString(R.string.status_transport_waiting))       // will be replaced in the next step
+            .setContentTitle(getString(R.string.app_name_server))
+            .setContentText(getString(R.string.status_transport_server_waiting))       // will be replaced in the next step
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(PendingIntent.getActivity(applicationContext, 0, notifyIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
@@ -154,8 +156,8 @@ class MainService: LifecycleService() {
     }
     private fun shutdownBluetoothService() {
         unbindService(btServiceConnection)
-        val intent = Intent(applicationContext, BtClientService::class.java).apply {
-            action = BtClientService.ACTION_SHUTDOWN
+        val intent = Intent(applicationContext, BtServerService::class.java).apply {
+            action = BtServerService.ACTION_SHUTDOWN
         }
         startService(intent)
     }

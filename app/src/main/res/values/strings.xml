@@ -1,5 +1,6 @@
 <resources>
-    <string name="app_name">BCL Car Link</string>
+    <string name="app_name_client">BCL Car Link</string>
+    <string name="app_name_server">BCL Car Link Server</string>
     <string name="action_settings">Settings</string>
     <!-- Strings used for fragments for navigation -->
     <string name="connection_status_fragment_label">Connection Status</string>
@@ -20,6 +21,9 @@
     <string name="status_transport_opening">Connecting to car</string>
     <string name="status_transport_active">Connected to car</string>
     <string name="status_transport_failed">Unable to connect to car, retrying</string>
+
+    <string name="status_transport_server_waiting">Waiting for phone</string>
+    <string name="status_transport_server_active">Connected to phone</string>
 
     <string name="status_bcl_waiting">Waiting to connect</string>
     <string name="status_bcl_opening">Opening car protocol</string>
